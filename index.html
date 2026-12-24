@@ -3,15 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Stargazer</title>
+  <title>Specimen</title>
   <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer/dist/model-viewer.min.js"></script>
   <style>
     html, body {
       margin: 0; height: 100%; overflow: hidden;
-      background: radial-gradient(circle at 50% 40%, #1b1535 0%, #07050f 75%);
+      background: radial-gradient(circle at center, #222 0%, #000 70%);
     }
-
-    #sky { position: fixed; inset: 0; width: 100%; height: 100%; }
 
     /* Soft light behind the model */
     #aura {
@@ -40,22 +38,6 @@
               saturate(1.3) brightness(1.2);
     }
 
-    /* The circle you "look through" */
-    #lens {
-      display: none;
-      position: fixed; z-index: 25;
-      left: 50%; top: 50%;
-      width: 60vmin; height: 60vmin;
-      margin: -30vmin 0 0 -30vmin;
-      border-radius: 50%;
-      pointer-events: none;
-      box-shadow:
-        0 0 0 .8vmin rgba(200,150,255,.9),
-        0 0 4vmin rgba(190,110,255,.6),
-        0 0 0 200vmax #000,
-        inset 0 0 8vmin rgba(0,0,0,.65);
-    }
-
     #card {
       position: fixed; left: 50%; bottom: 6%; z-index: 40;
       transform: translate(-50%, 40px); opacity: 0;
@@ -67,10 +49,51 @@
     }
     #card.show { opacity: 1; transform: translate(-50%, 0); }
 
-    #intro { position: fixed; inset: 0; z-index: 30; cursor: pointer; }
-    #intro canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    /* ---------- Opening: desk + paper ---------- */
+    #intro {
+      position: fixed; inset: 0; z-index: 30; cursor: pointer;
+      background: radial-gradient(circle at 50% 40%, #2a1e3f 0%, #120b1f 80%);
+      transition: opacity .7s ease;
+    }
+    /* Once the swipe starts, a moving band of the paper becomes see-through */
+    #intro.swiping {
+      -webkit-mask-image: linear-gradient(to right,
+        #000 0, #000 var(--a), transparent var(--a), transparent var(--b), #000 calc(var(--b) + 30px));
+      mask-image: linear-gradient(to right,
+        #000 0, #000 var(--a), transparent var(--a), transparent var(--b), #000 calc(var(--b) + 30px));
+      -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+      -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+    }
+
+    #sheet {
+      position: absolute; left: 50%; top: 50%;
+      width: min(82vw, 520px); height: min(74vh, 680px);
+      transform: translate(-50%, -50%) rotate(-1.5deg);
+      background-color: #fff8f0;
+      background-image: repeating-linear-gradient(to bottom,
+        transparent 0, transparent 35px, rgba(150,130,190,.28) 35px, rgba(150,130,190,.28) 36px);
+      border-radius: 4px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.6);
+      overflow: hidden;
+      font-family: Georgia, serif; color: #4a3a66;
+    }
+    #sheet::before {            /* margin line */
+      content: ""; position: absolute; left: 11%; top: 0; bottom: 0;
+      width: 2px; background: rgba(220,110,130,.45);
+    }
+    #sheet h2 {
+      margin: 26px 0 0 17%; font-size: 1.25rem; font-style: italic; font-weight: normal;
+    }
+    #sheet .bar {
+      height: 8px; margin: 18px 0 0 17%; border-radius: 4px; background: #d9cfe8;
+    }
+    #sheet .q {
+      position: absolute; left: 0; right: 0; bottom: 14%;
+      text-align: center; font-size: 1.05rem; font-style: italic; color: #8a74b8;
+    }
+
     #hint {
-      position: absolute; left: 0; right: 0; bottom: 7%;
+      position: absolute; left: 0; right: 0; bottom: 5%;
       text-align: center; color: #e8d6ff;
       font-family: Georgia, serif; font-size: 1.05rem; letter-spacing: .12em;
       animation: blink 2s ease-in-out infinite;
@@ -78,11 +101,27 @@
     }
     @keyframes blink { 0%,100% { opacity: .45; } 50% { opacity: 1; } }
 
-    #dark { position: fixed; inset: 0; z-index: 35; background: #000; opacity: 0; pointer-events: none; }
+    /* ---------- Microscope + glowing edge ---------- */
+    #scope {
+      position: fixed; left: 0; top: 0; z-index: 32; pointer-events: none;
+      filter: drop-shadow(0 8px 10px rgba(0,0,0,.5));
+    }
+    #scope svg { width: 100%; height: 100%; display: block; }
+    #beam {
+      position: absolute; left: 47%; top: 70%;
+      width: 60%; height: 60%; margin: -30% 0 0 -30%;
+      background: radial-gradient(circle, rgba(220,170,255,.75) 0%, rgba(190,110,255,.25) 40%, rgba(190,110,255,0) 70%);
+      border-radius: 50%;
+    }
+    #edge {
+      display: none; position: fixed; left: 0; top: 0; bottom: 0; z-index: 31;
+      width: 3px; margin-left: -1.5px; pointer-events: none;
+      background: linear-gradient(to bottom, transparent, #e0b8ff 20%, #e0b8ff 80%, transparent);
+      box-shadow: 0 0 18px 6px rgba(190,110,255,.6);
+    }
   </style>
 </head>
 <body>
-  <canvas id="sky"></canvas>
   <div id="aura"></div>
 
   <model-viewer id="bouquet"
@@ -99,216 +138,113 @@
     field-of-view="30deg">
   </model-viewer>
 
-  <div id="lens"></div>
-
-  <div id="card">Even among all the stars, you shine the brightest ✨</div>
+  <div id="card">I looked closer, and you're even more amazing up close 🔬✨</div>
 
   <div id="intro">
-    <canvas id="scope"></canvas>
-    <div id="hint">tap to look through the telescope</div>
+    <div id="sheet">
+      <h2>Specimen no. 1</h2>
+      <div class="bar" style="width:62%"></div>
+      <div class="bar" style="width:48%"></div>
+      <div class="bar" style="width:66%"></div>
+      <div class="bar" style="width:40%"></div>
+      <div class="bar" style="width:58%"></div>
+      <div class="q">what's hiding in here?</div>
+    </div>
+    <div id="hint">tap to look closer</div>
   </div>
-  <div id="dark"></div>
+
+  <div id="edge"></div>
+
+  <div id="scope">
+    <div id="beam"></div>
+    <svg viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="tubeG" x1="0" x2="1">
+          <stop offset="0" stop-color="#5a46a0"/><stop offset=".45" stop-color="#cdb8ff"/><stop offset="1" stop-color="#3b2f66"/>
+        </linearGradient>
+      </defs>
+      <rect x="16" y="124" width="68" height="9" rx="3" fill="#3b2f66"/>
+      <rect x="20" y="104" width="56" height="5" rx="2" fill="#5a46a0"/>
+      <path d="M58 52 C 88 52, 92 100, 72 124" fill="none" stroke="#5a46a0" stroke-width="9" stroke-linecap="round"/>
+      <rect x="36" y="22" width="22" height="58" rx="4" fill="url(#tubeG)"/>
+      <rect x="36" y="44" width="22" height="3" fill="#e8c46a"/>
+      <rect x="40" y="8" width="14" height="16" rx="3" fill="#2b2250"/>
+      <rect x="40" y="10" width="14" height="3" fill="#e8c46a"/>
+      <rect x="42" y="80" width="10" height="12" rx="2" fill="#2b2250"/>
+      <rect x="45" y="92" width="4" height="7" rx="1" fill="#e8c46a"/>
+    </svg>
+  </div>
 
   <audio id="music" src="../leberch-piano-627002.mp3" loop preload="auto"></audio>
 
   <script>
     const $ = function (id) { return document.getElementById(id); };
     const viewer = $('bouquet'), card = $('card'), music = $('music');
-    const intro = $('intro'), hint = $('hint'), dark = $('dark'), lens = $('lens');
-    const skyC = $('sky'), scopeC = $('scope');
-    const skyX = skyC.getContext('2d'), scopeX = scopeC.getContext('2d');
+    const intro = $('intro'), hint = $('hint'), scope = $('scope'), edge = $('edge');
 
-    let W = 0, H = 0, dpr = 1, geom = null, started = false;
+    let W = 0, H = 0, mw = 0, x0 = 0, started = false;
 
-    const stars = [];
-    for (let i = 0; i < 140; i++) {
-      stars.push({ x: Math.random(), y: Math.random(),
-                   r: Math.random() < .2 ? 2.6 : 1.6,
-                   sp: .8 + Math.random() * 2.2, ph: Math.random() * 6.28 });
+    // Put the microscope so its lens tip is at horizontal position x
+    function place(x) {
+      scope.style.transform = 'translateX(' + (x - mw * 0.47) + 'px)';
     }
 
     function layout() {
       W = window.innerWidth; H = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      [skyC, scopeC].forEach(function (c) { c.width = W * dpr; c.height = H * dpr; });
-      skyX.setTransform(dpr, 0, 0, dpr, 0, 0);
-      scopeX.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      const s = Math.min(W * 0.92, H * 0.6);
-      const P = { x: W * 0.44, y: H * 0.55 };
-      const L = s * 0.55, th = -0.62, tubeH = s * 0.075;
-      const dx = Math.cos(th), dy = Math.sin(th);
-      geom = {
-        s: s, P: P, L: L, th: th, tubeH: tubeH, ground: H * 0.8,
-        E: { x: P.x + dx * (-0.38 * L), y: P.y + dy * (-0.38 * L) },
-        O: { x: P.x + dx * (1.22 * L),  y: P.y + dy * (1.22 * L) }
-      };
+      mw = Math.min(W * 0.32, 170);
+      const mh = mw * 1.4;
+      scope.style.width = mw + 'px';
+      scope.style.height = mh + 'px';
+      scope.style.top = (H * 0.6 - mh * 0.7) + 'px';   // lens tip sits at 60% down the screen
+      x0 = Math.max(mw * 0.6, W * 0.16);
+      place(x0);
     }
-
-    // ---------- twinkling stars behind the model ----------
-    function drawSky(now) {
-      skyX.clearRect(0, 0, W, H);
-      skyX.fillStyle = '#fff';
-      for (const st of stars) {
-        skyX.globalAlpha = (.25 + .75 * Math.abs(Math.sin(now / 1000 * st.sp + st.ph))) * .85;
-        skyX.fillRect(st.x * W, st.y * H, st.r, st.r);
-      }
-      skyX.globalAlpha = 1;
-    }
-
-    // ---------- the telescope scene ----------
-    function drawIntro(now) {
-      const g = scopeX, G = geom;
-      g.clearRect(0, 0, W, H);
-
-      const sky = g.createLinearGradient(0, 0, 0, H);
-      sky.addColorStop(0, '#070515'); sky.addColorStop(.6, '#1d1240'); sky.addColorStop(1, '#4a2468');
-      g.fillStyle = sky; g.fillRect(0, 0, W, H);
-
-      g.fillStyle = '#fff';
-      for (const st of stars) {
-        g.globalAlpha = .3 + .7 * Math.abs(Math.sin(now / 1000 * st.sp + st.ph));
-        g.fillRect(st.x * W, st.y * H * .78, st.r, st.r);
-      }
-      g.globalAlpha = 1;
-
-      // moon
-      const mx = W * .2, my = H * .15, mr = G.s * .07;
-      const glow = g.createRadialGradient(mx, my, mr * .5, mx, my, mr * 3);
-      glow.addColorStop(0, 'rgba(255,243,207,.35)'); glow.addColorStop(1, 'rgba(255,243,207,0)');
-      g.fillStyle = glow; g.fillRect(mx - mr * 3, my - mr * 3, mr * 6, mr * 6);
-      g.fillStyle = '#fff3cf'; g.beginPath(); g.arc(mx, my, mr, 0, 6.283); g.fill();
-      g.fillStyle = 'rgba(200,180,140,.35)';
-      g.beginPath(); g.arc(mx - mr * .3, my - mr * .2, mr * .22, 0, 6.283); g.fill();
-      g.beginPath(); g.arc(mx + mr * .35, my + mr * .3, mr * .15, 0, 6.283); g.fill();
-
-      // ground
-      g.fillStyle = '#0a0716';
-      g.beginPath(); g.moveTo(0, H); g.lineTo(0, G.ground);
-      g.quadraticCurveTo(W / 2, G.ground - H * .05, W, G.ground);
-      g.lineTo(W, H); g.closePath(); g.fill();
-
-      // tripod legs
-      const P = G.P, lw = G.s * .025;
-      g.lineCap = 'round';
-      const legs = [
-        [P.x - G.s * .32, G.ground + H * .05],
-        [P.x + G.s * .28, G.ground + H * .05],
-        [P.x + G.s * .06, G.ground + H * .01]
-      ];
-      legs.forEach(function (l, i) {
-        g.strokeStyle = i === 2 ? '#241c40' : '#2d2548'; g.lineWidth = lw;
-        g.beginPath(); g.moveTo(P.x, P.y + G.tubeH * .6); g.lineTo(l[0], l[1]); g.stroke();
-        g.strokeStyle = 'rgba(150,125,220,.45)'; g.lineWidth = lw * .25;
-        g.beginPath(); g.moveTo(P.x - lw * .2, P.y + G.tubeH * .6); g.lineTo(l[0] - lw * .2, l[1]); g.stroke();
-      });
-
-      // tube (drawn in rotated coordinates)
-      const L = G.L, h = G.tubeH;
-      g.save();
-      g.translate(P.x, P.y); g.rotate(G.th);
-
-      const body = g.createLinearGradient(0, -h / 2, 0, h / 2);
-      body.addColorStop(0, '#6f55b8'); body.addColorStop(.3, '#cdb8ff');
-      body.addColorStop(.65, '#4a3a86'); body.addColorStop(1, '#2b2250');
-      g.fillStyle = body; g.fillRect(-.30 * L, -h / 2, L, h);
-
-      g.fillStyle = '#e8c46a';                                   // gold bands
-      g.fillRect(-.10 * L, -h / 2, G.s * .012, h);
-      g.fillRect(.45 * L, -h / 2, G.s * .012, h);
-
-      g.fillStyle = '#5a46a0';                                   // objective bell
-      g.fillRect(.62 * L, -h * .675, .10 * L, h * 1.35);
-      g.fillStyle = '#bfe6ff';                                   // front lens
-      g.beginPath(); g.ellipse(.72 * L, 0, h * .14, h * .6, 0, 0, 6.283); g.fill();
-      g.fillStyle = 'rgba(255,255,255,.7)';
-      g.beginPath(); g.ellipse(.72 * L, -h * .2, h * .05, h * .2, 0, 0, 6.283); g.fill();
-
-      g.fillStyle = '#2b2250';                                   // eyepiece
-      g.fillRect(-.38 * L, -h * .25, .08 * L, h * .5);
-      g.fillStyle = '#e8c46a';
-      g.fillRect(-.38 * L, -h * .3, G.s * .01, h * .6);
-
-      g.fillStyle = '#3b2f66';                                   // finder scope
-      g.fillRect(0, -h * 1.05, .35 * L, h * .3);
-      g.fillRect(.05 * L, -h * .75, G.s * .012, h * .25);
-      g.fillRect(.30 * L, -h * .75, G.s * .012, h * .25);
-      g.restore();
-
-      // mount head
-      g.fillStyle = '#3b2f66'; g.beginPath(); g.arc(P.x, P.y, h * .75, 0, 6.283); g.fill();
-      g.fillStyle = '#e8c46a'; g.beginPath(); g.arc(P.x, P.y, h * .2, 0, 6.283); g.fill();
-
-      // pulsing ring on the eyepiece
-      const pulse = (Math.sin(now / 450) + 1) / 2;
-      g.strokeStyle = 'rgba(255,220,150,' + (.35 + .5 * (1 - pulse)) + ')';
-      g.lineWidth = 2;
-      g.beginPath(); g.arc(G.E.x, G.E.y, h * .55 + pulse * h * .5, 0, 6.283); g.stroke();
-
-      // sparkle where the telescope points
-      const sp = .6 + .4 * Math.sin(now / 350), O = G.O, sr = G.s * .045 * sp;
-      const sg = g.createRadialGradient(O.x, O.y, 0, O.x, O.y, sr * 2.2);
-      sg.addColorStop(0, 'rgba(255,255,255,.95)'); sg.addColorStop(1, 'rgba(190,140,255,0)');
-      g.fillStyle = sg; g.fillRect(O.x - sr * 2.2, O.y - sr * 2.2, sr * 4.4, sr * 4.4);
-      g.fillStyle = '#fff';
-      g.beginPath();
-      g.moveTo(O.x, O.y - sr * 1.6); g.lineTo(O.x + sr * .18, O.y - sr * .18); g.lineTo(O.x + sr * 1.6, O.y);
-      g.lineTo(O.x + sr * .18, O.y + sr * .18); g.lineTo(O.x, O.y + sr * 1.6); g.lineTo(O.x - sr * .18, O.y + sr * .18);
-      g.lineTo(O.x - sr * 1.6, O.y); g.lineTo(O.x - sr * .18, O.y - sr * .18); g.closePath(); g.fill();
-    }
-
     layout();
-    function loop(now) {
-      drawSky(now);
-      if (!started && intro.isConnected) drawIntro(now);
-      requestAnimationFrame(loop);
-    }
-    requestAnimationFrame(loop);
     window.addEventListener('resize', function () { if (!started) layout(); });
 
-    // ---------- tap: music, zoom into the eyepiece, open the lens ----------
-    function openLens() {
-      lens.style.display = 'block';
-      intro.remove();
-      dark.remove();
-      try { viewer.play(); } catch (err) {}
-
-      const a = lens.animate([
-        { transform: 'scale(.04)', offset: 0,   easing: 'cubic-bezier(.2,.8,.3,1)' },
-        { transform: 'scale(1)',   offset: .25 },
-        { transform: 'scale(1)',   offset: .68, easing: 'cubic-bezier(.6,0,.9,.5)' },
-        { transform: 'scale(7)',   offset: 1 }
-      ], { duration: 7000, fill: 'forwards' });
-      a.onfinish = function () { lens.remove(); };
-    }
-
+    // ---------- Tap: music, swipe, bloom, card ----------
     intro.addEventListener('click', function () {
       if (started) return;
       started = true;
-      hint.style.opacity = 0;
-      intro.style.cursor = 'default';
 
+      hint.style.opacity = 0;
       music.volume = 0.7;
       music.play().catch(function () {});
 
-      const tx = W / 2 - geom.E.x, ty = H / 2 - geom.E.y;
-      intro.style.transformOrigin = geom.E.x + 'px ' + geom.E.y + 'px';
+      intro.style.setProperty('--a', x0 + 'px');
+      intro.style.setProperty('--b', x0 + 'px');
+      intro.classList.add('swiping');
+      edge.style.display = 'block';
 
-      const zoom = intro.animate([
-        { transform: 'translate(0px,0px) scale(1)' },
-        { transform: 'translate(' + tx + 'px,' + ty + 'px) scale(80)' }
-      ], { duration: 2600, easing: 'cubic-bezier(.5,0,.9,.35)', fill: 'forwards' });
+      const xEnd = W + mw * 0.6;
+      const dur = 3800;
+      const t0 = performance.now();
 
-      dark.animate([
-        { opacity: 0, offset: 0 }, { opacity: 0, offset: .6 }, { opacity: 1, offset: 1 }
-      ], { duration: 2600, fill: 'forwards' });
+      function step(now) {
+        const p = Math.min(1, (now - t0) / dur);
+        const e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;   // ease in-out
+        const x = x0 + (xEnd - x0) * e;
 
-      zoom.onfinish = openLens;
+        place(x);
+        intro.style.setProperty('--b', x + 'px');
+        edge.style.transform = 'translateX(' + x + 'px)';
 
+        if (p < 1) {
+          requestAnimationFrame(step);
+        } else {
+          intro.style.opacity = 0;                       // fade the leftover paper strip
+          setTimeout(function () {
+            intro.remove(); scope.remove(); edge.remove();
+          }, 800);
+        }
+      }
+      requestAnimationFrame(step);
+
+      setTimeout(function () { try { viewer.play(); } catch (err) {} }, 1500);   // bloom starts as it's revealed
       setTimeout(function () { card.classList.add('show'); }, 12000);
     });
 
-    // ---------- glow ----------
+    // ---------- Glow ----------
     viewer.addEventListener('load', function (e) {
       try {
         for (const material of e.target.model.materials) {
