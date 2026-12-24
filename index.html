@@ -17,7 +17,7 @@
       width: 70vmin; height: 70vmin;
       transform: translate(-50%, -50%);
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(255, 180, 236,.55) 0%, rgba(255, 180, 236,.25) 35%, rgba(255, 180, 236,0) 70%);
+      background: radial-gradient(circle, rgba(255,180,236,.55) 0%, rgba(255,180,236,.25) 35%, rgba(255,180,236,0) 70%);
       filter: blur(20px);
       animation: pulse 3.5s ease-in-out infinite;
     }
@@ -39,7 +39,7 @@
     }
 
     #card {
-      position: fixed; left: 50%; bottom: 6%; z-index: 40;
+      position: fixed; left: 50%; bottom: 6%; z-index: 10;
       transform: translate(-50%, 40px); opacity: 0;
       background: #fff8f0; color: #333; padding: 20px 28px; border-radius: 14px;
       box-shadow: 0 8px 30px rgba(0,0,0,.25);
@@ -49,76 +49,26 @@
     }
     #card.show { opacity: 1; transform: translate(-50%, 0); }
 
-    /* ---------- Opening: desk + paper ---------- */
-    #intro {
-      position: fixed; inset: 0; z-index: 30; cursor: pointer;
-      background: radial-gradient(circle at 50% 40%, #2a1e3f 0%, #120b1f 80%);
-      transition: opacity .7s ease;
+    /* Envelope overlay */
+    #start {
+      position: fixed; inset: 0; z-index: 20;
+      background: #000; cursor: pointer;
     }
-    /* Once the swipe starts, a moving band of the paper becomes see-through */
-    #intro.swiping {
-      -webkit-mask-image: linear-gradient(to right,
-        #000 0, #000 var(--a), transparent var(--a), transparent var(--b), #000 calc(var(--b) + 30px));
-      mask-image: linear-gradient(to right,
-        #000 0, #000 var(--a), transparent var(--a), transparent var(--b), #000 calc(var(--b) + 30px));
-      -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
-      -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+    #start.go {
+      background: transparent;
+      transition: background 1.6s ease .4s;
+      pointer-events: none;
     }
-
-    #sheet {
-      position: absolute; left: 50%; top: 50%;
-      width: min(82vw, 520px); height: min(74vh, 680px);
-      transform: translate(-50%, -50%) rotate(-1.5deg);
-      background-color: #fff8f0;
-      background-image: repeating-linear-gradient(to bottom,
-        transparent 0, transparent 35px, rgba(150,130,190,.28) 35px, rgba(150,130,190,.28) 36px);
-      border-radius: 4px;
-      box-shadow: 0 20px 60px rgba(0,0,0,.6);
-      overflow: hidden;
-      font-family: Georgia, serif; color: #4a3a66;
-    }
-    #sheet::before {            /* margin line */
-      content: ""; position: absolute; left: 11%; top: 0; bottom: 0;
-      width: 2px; background: rgba(220,110,130,.45);
-    }
-    #sheet h2 {
-      margin: 26px 0 0 17%; font-size: 1.25rem; font-style: italic; font-weight: normal;
-    }
-    #sheet .bar {
-      height: 8px; margin: 18px 0 0 17%; border-radius: 4px; background: #d9cfe8;
-    }
-    #sheet .q {
-      position: absolute; left: 0; right: 0; bottom: 14%;
-      text-align: center; font-size: 1.05rem; font-style: italic; color: #8a74b8;
-    }
-
+    #dust { position: absolute; inset: 0; width: 100%; height: 100%; }
     #hint {
-      position: absolute; left: 0; right: 0; bottom: 5%;
-      text-align: center; color: #e8d6ff;
-      font-family: Georgia, serif; font-size: 1.05rem; letter-spacing: .12em;
+      position: absolute; left: 0; right: 0; bottom: 14%;
+      text-align: center; color: #ffc9ef;
+      font-family: Georgia, serif; font-size: 1.1rem; letter-spacing: .12em;
       animation: blink 2s ease-in-out infinite;
       transition: opacity .5s ease;
     }
-    @keyframes blink { 0%,100% { opacity: .45; } 50% { opacity: 1; } }
-
-    /* ---------- Microscope + glowing edge ---------- */
-    #scope {
-      position: fixed; left: 0; top: 0; z-index: 32; pointer-events: none;
-      filter: drop-shadow(0 8px 10px rgba(0,0,0,.5));
-    }
-    #scope svg { width: 100%; height: 100%; display: block; }
-    #beam {
-      position: absolute; left: 47%; top: 70%;
-      width: 60%; height: 60%; margin: -30% 0 0 -30%;
-      background: radial-gradient(circle, rgba(220,170,255,.75) 0%, rgba(190,110,255,.25) 40%, rgba(190,110,255,0) 70%);
-      border-radius: 50%;
-    }
-    #edge {
-      display: none; position: fixed; left: 0; top: 0; bottom: 0; z-index: 31;
-      width: 3px; margin-left: -1.5px; pointer-events: none;
-      background: linear-gradient(to bottom, transparent, #e0b8ff 20%, #e0b8ff 80%, transparent);
-      box-shadow: 0 0 18px 6px rgba(190,110,255,.6);
-    }
+    #hint.fade { opacity: 0; animation: none; }
+    @keyframes blink { 0%,100% { opacity: .4; } 50% { opacity: 1; } }
   </style>
 </head>
 <body>
@@ -140,108 +90,160 @@
 
   <div id="card">I looked closer, and you're even more amazing up close 🔬✨</div>
 
-  <div id="intro">
-    <div id="sheet">
-      <h2>Specimen no. 1</h2>
-      <div class="bar" style="width:62%"></div>
-      <div class="bar" style="width:48%"></div>
-      <div class="bar" style="width:66%"></div>
-      <div class="bar" style="width:40%"></div>
-      <div class="bar" style="width:58%"></div>
-      <div class="q">what's hiding in here?</div>
-    </div>
-    <div id="hint">tap to look closer</div>
-  </div>
-
-  <div id="edge"></div>
-
-  <div id="scope">
-    <div id="beam"></div>
-    <svg viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="tubeG" x1="0" x2="1">
-          <stop offset="0" stop-color="#5a46a0"/><stop offset=".45" stop-color="#cdb8ff"/><stop offset="1" stop-color="#3b2f66"/>
-        </linearGradient>
-      </defs>
-      <rect x="16" y="124" width="68" height="9" rx="3" fill="#3b2f66"/>
-      <rect x="20" y="104" width="56" height="5" rx="2" fill="#5a46a0"/>
-      <path d="M58 52 C 88 52, 92 100, 72 124" fill="none" stroke="#5a46a0" stroke-width="9" stroke-linecap="round"/>
-      <rect x="36" y="22" width="22" height="58" rx="4" fill="url(#tubeG)"/>
-      <rect x="36" y="44" width="22" height="3" fill="#e8c46a"/>
-      <rect x="40" y="8" width="14" height="16" rx="3" fill="#2b2250"/>
-      <rect x="40" y="10" width="14" height="3" fill="#e8c46a"/>
-      <rect x="42" y="80" width="10" height="12" rx="2" fill="#2b2250"/>
-      <rect x="45" y="92" width="4" height="7" rx="1" fill="#e8c46a"/>
-    </svg>
+  <div id="start">
+    <canvas id="dust"></canvas>
+    <div id="hint">tap to open</div>
   </div>
 
   <audio id="music" src="lofidreams-studio-ghibli-lofi-380559.mp3" loop preload="auto"></audio>
 
   <script>
-    const $ = function (id) { return document.getElementById(id); };
-    const viewer = $('bouquet'), card = $('card'), music = $('music');
-    const intro = $('intro'), hint = $('hint'), scope = $('scope'), edge = $('edge');
+    const viewer = document.getElementById('flower');
+    const card   = document.getElementById('card');
+    const music  = document.getElementById('music');
+    const start  = document.getElementById('start');
+    const hint   = document.getElementById('hint');
+    const canvas = document.getElementById('dust');
+    const ctx    = canvas.getContext('2d');
 
-    let W = 0, H = 0, mw = 0, x0 = 0, started = false;
+    let W = 0, H = 0, step = 5;
+    let particles = [];
+    let started = false, startTime = 0, raf = null;
+    const LIFE = 1.6;   // seconds each speck takes to fade away
 
-    // Put the microscope so its lens tip is at horizontal position x
-    function place(x) {
-      scope.style.transform = 'translateX(' + (x - mw * 0.47) + 'px)';
+    // ---------- Draw the envelope, then turn it into particles ----------
+    function drawEnvelope(g, cx, cy, w, h) {
+      const x = cx - w / 2, y = cy - h / 2;
+
+      g.fillStyle = '#fff8f0';              // body
+      g.fillRect(x, y, w, h);
+
+      g.fillStyle = '#efdfcb';              // side folds
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + w / 2, y + h * .58); g.lineTo(x, y + h); g.closePath(); g.fill();
+      g.beginPath(); g.moveTo(x + w, y); g.lineTo(x + w / 2, y + h * .58); g.lineTo(x + w, y + h); g.closePath(); g.fill();
+
+      g.fillStyle = '#e6d3bb';              // bottom fold
+      g.beginPath(); g.moveTo(x, y + h); g.lineTo(x + w / 2, y + h * .45); g.lineTo(x + w, y + h); g.closePath(); g.fill();
+
+      g.fillStyle = '#f7ead8';              // top flap
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + w / 2, y + h * .62); g.lineTo(x + w, y); g.closePath(); g.fill();
+      g.strokeStyle = '#d2b896'; g.lineWidth = Math.max(2, w / 140);
+      g.stroke();
+
+      g.strokeStyle = '#d2b896';            // outline
+      g.strokeRect(x, y, w, h);
+
+      // green wax seal with a flower stamp
+      const sx = cx, sy = y + h * .62, sr = h * .13;
+
+      g.fillStyle = '#2f8f4e';                         // green seal
+      g.beginPath(); g.arc(sx, sy, sr, 0, Math.PI * 2); g.fill();
+
+      g.strokeStyle = '#1f6b38';                       // pressed rim
+      g.lineWidth = Math.max(2, sr * .12);
+      g.beginPath(); g.arc(sx, sy, sr * .82, 0, Math.PI * 2); g.stroke();
+
+      g.fillStyle = '#ffd9ec';                         // five petals
+      for (let k = 0; k < 5; k++) {
+        const ang = k * (Math.PI * 2 / 5) - Math.PI / 2;
+        g.beginPath();
+        g.arc(sx + Math.cos(ang) * sr * .34, sy + Math.sin(ang) * sr * .34, sr * .26, 0, Math.PI * 2);
+        g.fill();
+      }
+
+      g.fillStyle = '#ffc94d';                         // flower center
+      g.beginPath(); g.arc(sx, sy, sr * .18, 0, Math.PI * 2); g.fill();
     }
 
-    function layout() {
-      W = window.innerWidth; H = window.innerHeight;
-      mw = Math.min(W * 0.32, 170);
-      const mh = mw * 1.4;
-      scope.style.width = mw + 'px';
-      scope.style.height = mh + 'px';
-      scope.style.top = (H * 0.6 - mh * 0.7) + 'px';   // lens tip sits at 60% down the screen
-      x0 = Math.max(mw * 0.6, W * 0.16);
-      place(x0);
-    }
-    layout();
-    window.addEventListener('resize', function () { if (!started) layout(); });
+    function build() {
+      W = canvas.width  = window.innerWidth;
+      H = canvas.height = window.innerHeight;
 
-    // ---------- Tap: music, swipe, bloom, card ----------
-    intro.addEventListener('click', function () {
+      const w = Math.min(W * 0.72, 420);
+      const h = w * 0.68;
+      step = Math.max(3, Math.round(w / 85));
+
+      const off = document.createElement('canvas');
+      off.width = W; off.height = H;
+      const g = off.getContext('2d');
+      drawEnvelope(g, W / 2, H / 2 - 10, w, h);
+
+      const data = g.getImageData(0, 0, W, H).data;
+      const minX = W / 2 - w / 2;
+      particles = [];
+
+      for (let py = 0; py < H; py += step) {
+        for (let px = 0; px < W; px += step) {
+          const i = (py * W + px) * 4;
+          if (data[i + 3] < 128) continue;
+          particles.push({
+            x: px, y: py,
+            color: 'rgb(' + data[i] + ',' + data[i + 1] + ',' + data[i + 2] + ')',
+            delay: ((px - minX) / w) * 0.9 + Math.random() * 0.4,  // wind sweeps left to right
+            vx: 40 + Math.random() * 170,
+            vy: -(15 + Math.random() * 100),
+            g:  -Math.random() * 40
+          });
+        }
+      }
+    }
+
+    // ---------- Animation loop ----------
+    function frame(now) {
+      ctx.clearRect(0, 0, W, H);
+      const t = started ? (now - startTime) / 1000 : 0;
+      const bob = started ? 0 : Math.sin(now / 600) * 5;   // gentle float before the tap
+      let alive = 0;
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        let x = p.x, y = p.y + bob, a = 1, s = 0, size = step - 1;
+
+        if (started) {
+          s = t - p.delay;
+          if (s > 0) {
+            if (s >= LIFE) continue;
+            x = p.x + p.vx * s;
+            y = p.y + p.vy * s + p.g * s * s;
+            a = 1 - s / LIFE;
+            size = (step - 1) * (1 - 0.5 * (s / LIFE));
+          }
+        }
+        alive++;
+        ctx.globalAlpha = a;
+        ctx.fillStyle = p.color;
+        ctx.fillRect(x, y, size, size);
+      }
+      ctx.globalAlpha = 1;
+
+      if (started && alive === 0) {
+        start.remove();
+        return;
+      }
+      raf = requestAnimationFrame(frame);
+    }
+
+    build();
+    raf = requestAnimationFrame(frame);
+    window.addEventListener('resize', function () { if (!started) build(); });
+
+    // ---------- Tap: music + dust + bloom + card ----------
+    start.addEventListener('click', function () {
       if (started) return;
       started = true;
+      startTime = performance.now();
 
-      hint.style.opacity = 0;
+      hint.classList.add('fade');
+      start.classList.add('go');
+
       music.volume = 0.7;
       music.play().catch(function () {});
 
-      intro.style.setProperty('--a', x0 + 'px');
-      intro.style.setProperty('--b', x0 + 'px');
-      intro.classList.add('swiping');
-      edge.style.display = 'block';
+      try { viewer.play(); } catch (err) {}
 
-      const xEnd = W + mw * 0.6;
-      const dur = 3800;
-      const t0 = performance.now();
-
-      function step(now) {
-        const p = Math.min(1, (now - t0) / dur);
-        const e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;   // ease in-out
-        const x = x0 + (xEnd - x0) * e;
-
-        place(x);
-        intro.style.setProperty('--b', x + 'px');
-        edge.style.transform = 'translateX(' + x + 'px)';
-
-        if (p < 1) {
-          requestAnimationFrame(step);
-        } else {
-          intro.style.opacity = 0;                       // fade the leftover paper strip
-          setTimeout(function () {
-            intro.remove(); scope.remove(); edge.remove();
-          }, 800);
-        }
-      }
-      requestAnimationFrame(step);
-
-      setTimeout(function () { try { viewer.play(); } catch (err) {} }, 1500);   // bloom starts as it's revealed
-      setTimeout(function () { card.classList.add('show'); }, 12000);
+      setTimeout(function () {
+        card.classList.add('show');
+      }, 12000);
     });
 
     // ---------- Glow ----------
@@ -255,4 +257,3 @@
     });
   </script>
 </body>
-</html>
