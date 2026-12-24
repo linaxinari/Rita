@@ -136,14 +136,14 @@
       // green wax seal with a flower stamp
       const sx = cx, sy = y + h * .62, sr = h * .13;
 
-      g.fillStyle = '#2f8f4e';                         // green seal
+      g.fillStyle = '#e82ebd';                         // pink seal
       g.beginPath(); g.arc(sx, sy, sr, 0, Math.PI * 2); g.fill();
 
-      g.strokeStyle = '#1f6b38';                       // pressed rim
+      g.strokeStyle = '#eb7fd0';                       // pressed rim
       g.lineWidth = Math.max(2, sr * .12);
       g.beginPath(); g.arc(sx, sy, sr * .82, 0, Math.PI * 2); g.stroke();
 
-      g.fillStyle = '#ffd9ec';                         // five petals
+      g.fillStyle = '#bdfafc';                         // five petals
       for (let k = 0; k < 5; k++) {
         const ang = k * (Math.PI * 2 / 5) - Math.PI / 2;
         g.beginPath();
